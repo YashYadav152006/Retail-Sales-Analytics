@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: retail-sales-insights-dashboard
+    runtime: python
+    plan: free
+    buildCommand: pip install --upgrade pip && pip install -r requirements-render.txt
+    startCommand: python dashboard.py --no-browser
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7

@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Retail Sales Insights — Advanced BI Dashboard</title>
+  <style>
+    :root {
+      --bg: #f4f5f9;
+      --card: #ffffff;
+      --surface-alt: #f8fafc;
+      --navy: #0f172a;
+      --primary: #4f46e5;
+      --primary-soft: rgba(79, 70, 229, 0.10);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --cyan: #0ea5e9;
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.14);
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e5e7eb;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --radius: 10px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --card: #111827;
+      --surface-alt: #1e293b;
+      --navy: #070b14;
+      --primary: #6366f1;
+      --primary-soft: rgba(99, 102, 241, 0.18);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.16);
+      --cyan: #38bdf8;
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.16);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.16);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #1f2937;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    /* Original Topbar Layout with Midnight Indigo & Emerald Theme */
+    .topbar {
+      background: var(--navy);
+      color: #ffffff;
+      padding: 13px 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.24);
+    }
+    .brand h1 { font-size: 18px; font-weight: 700; letter-spacing: 0.2px; }
+    .brand small { display: block; font-size: 11.5px; color: #94a3b8; margin-top: 2px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tabs button {
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 7px 12px;
+      border-radius: 7px;
+      font: 600 12.5px inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tabs button:hover { background: rgba(255, 255, 255, 0.18); color: #fff; }
+    .tabs button.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.38);
+    }
+    .header-actions { display: flex; gap: 7px; align-items: center; }
+    .upload-btn {
+      background: var(--emerald);
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .upload-btn:hover { filter: brightness(1.06); }
+    .theme-btn {
+      background: rgba(255, 255, 255, 0.10);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 7px 11px;
+      border-radius: 7px;
+      font: 600 12.5px inherit;
+      cursor: pointer;
+    }
+    .theme-btn:hover { background: rgba(255, 255, 255, 0.18); color: #fff; }
+
+    /* Horizontal Slicer & Export Bar */
+    .slicers {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 11px 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .slicer { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); font-weight: 600; }
+    .slicer select {
+      font: 500 12.5px inherit;
+      color: var(--text);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 9px;
+      cursor: pointer;
+    }
+    .slicer-right { margin-left: auto; display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 6px;
+      font: 600 12px inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-pri { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-pri:hover { filter: brightness(1.08); color: #fff; }
+    .btn-em { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+    .btn-em:hover { filter: brightness(1.08); color: #fff; }
+
+    /* Main Container */
+    main { max-width: 1380px; margin: 0 auto; padding: 20px 26px 46px; }
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* KPI Strip */
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpis-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi.emerald { border-top-color: var(--emerald); }
+    .kpi.cyan { border-top-color: var(--cyan); }
+    .kpi.amber { border-top-color: var(--amber); }
+    .kpi.rose { border-top-color: var(--rose); }
+    .kpi .lbl { font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .delta { font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px; white-space: nowrap; text-transform: none; }
+    .d-up { background: var(--emerald-soft); color: var(--emerald); }
+    .d-down { background: var(--rose-soft); color: var(--rose); }
+    .kpi .val { font-size: 23px; font-weight: 700; color: var(--text); margin-top: 5px; font-variant-numeric: tabular-nums; }
+    .kpi .sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+
+    /* Ask Your Data Bar, Cohort Heatmap & Data Quality Gauge */
+    .ask-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .ask-input {
+      flex: 1;
+      min-width: 240px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface-alt);
+      color: var(--text);
+      font: 500 13.5px inherit;
+      outline: none;
+    }
+    .ask-input:focus { border-color: var(--primary); }
+    .heat-cell { text-align: center !important; font-weight: 700; border-radius: 4px; }
+    .dq-hero { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-bottom: 14px; }
+    .dq-badge {
+      width: 82px;
+      height: 82px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--emerald));
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .dq-badge b { font-size: 26px; line-height: 1; }
+    .dq-badge span { font-size: 11px; opacity: 0.9; margin-top: 3px; }
+    .dq-pillars { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; min-width: 240px; }
+    .dq-pillar { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; font-size: 12px; }
+    .dq-bar { height: 7px; background: var(--border); border-radius: 999px; margin-top: 6px; overflow: hidden; }
+    .dq-bar > div { height: 100%; background: var(--emerald); border-radius: 999px; }
+
+    /* Print / Save as PDF Executive Brief */
+    .print-header { display: none; }
+    @media print {
+      body { background: #fff !important; color: #0f172a !important; }
+      .topbar, .slicers, .toast, .tooltip, .preset-bar, .search-box, .sim-controls, .ask-bar, #runSqlBtn { display: none !important; }
+      .print-header { display: block; border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 16px; }
+      .print-header h1 { font-size: 20px; color: #0f172a; }
+      .print-header p { font-size: 12px; color: #475569; margin-top: 4px; }
+      main { max-width: 100%; padding: 0; }
+      .card, .kpi { box-shadow: none !important; break-inside: avoid; border: 1px solid #cbd5e1 !important; }
+      .tw { max-height: none !important; overflow: visible !important; }
+    }
+
+    /* Cards & Grids */
+    .grid { display: grid; gap: 16px; margin-bottom: 16px; }
+    .g-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .g-64 { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+    .card h2 {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .card h2 small { font-size: 12px; font-weight: 500; color: var(--muted); }
+
+    /* Simulator Box */
+    .sim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+    .sim-controls input[type="range"] { flex: 1; min-width: 180px; accent-color: var(--primary); cursor: pointer; }
+    .sim-cap-badge {
+      background: var(--primary);
+      color: #fff;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 13px;
+      min-width: 96px;
+      text-align: center;
+    }
+
+    /* SQL Lab */
+    .preset-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .preset-btn {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font: 600 11.5px inherit;
+      cursor: pointer;
+    }
+    .preset-btn:hover, .preset-btn.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+    .sql-editor {
+      width: 100%;
+      min-height: 145px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-alt);
+      color: var(--text);
+      resize: vertical;
+      outline: none;
+    }
+    .sql-editor:focus { border-color: var(--primary); }
+
+    /* Search Input */
+    .search-box {
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface-alt);
+      color: var(--text);
+      font: 500 12.5px inherit;
+      min-width: 190px;
+    }
+
+    /* SVG Charts & Horizontal Bars */
+    svg.chart { width: 100%; height: auto; display: block; }
+    .hbar-row {
+      display: grid;
+      grid-template-columns: 180px 1fr 120px;
+      gap: 10px;
+      align-items: center;
+      margin: 8px 0;
+      font-size: 12.5px;
+    }
+    .hbar-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); font-weight: 500; }
+    .hbar-track { height: 12px; background: var(--surface-alt); border-radius: 4px; overflow: hidden; }
+    .hbar-fill { height: 100%; border-radius: 4px; }
+    .hbar-val { text-align: right; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+
+    /* Tables */
+    .tw { overflow-x: auto; max-height: 380px; overflow-y: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { background: var(--surface-alt); color: var(--muted); font-size: 11px; text-transform: uppercase; position: sticky; top: 0; z-index: 1; }
+    tbody tr:hover td { background: var(--primary-soft); }
+    td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .b-good { background: var(--emerald-soft); color: var(--emerald); }
+    .b-warn { background: var(--amber-soft); color: var(--amber); }
+    .b-bad { background: var(--rose-soft); color: var(--rose); }
+    .b-pri { background: var(--primary-soft); color: var(--primary); }
+
+    /* Insights & Anomaly Cards */
+    .insight-list { display: flex; flex-direction: column; gap: 10px; }
+    .insight {
+      padding: 11px 14px;
+      border-radius: 8px;
+      border-left: 4px solid var(--primary);
+      background: var(--surface-alt);
+    }
+    .insight.good { border-left-color: var(--emerald); }
+    .insight.bad { border-left-color: var(--rose); }
+    .insight b { display: block; font-size: 13px; color: var(--text); margin-bottom: 3px; }
+    .insight p { font-size: 12.5px; color: var(--muted); }
+
+    /* Gallery */
+    .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .gallery figure { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; box-shadow: var(--shadow); }
+    .gallery img { width: 100%; height: auto; border-radius: 6px; display: block; background: #fff; }
+    .gallery figcaption { font-size: 12.5px; font-weight: 600; color: var(--text); margin-top: 8px; }
+
+    /* Tooltip & Toast */
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.94);
+      color: #f8fafc;
+      padding: 7px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
+      opacity: 0;
+      transform: translate(-50%, -115%);
+      transition: opacity 0.12s ease;
+      z-index: 80;
+      white-space: nowrap;
+    }
+    .tooltip.show { opacity: 1; }
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      background: var(--navy);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      display: none;
+      z-index: 90;
+    }
+    .toast.show { display: block; }
+
+    @media (max-width: 1080px) {
+      .kpis, .kpis-4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .g-2, .g-64, .gallery { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .kpis, .kpis-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hbar-row { grid-template-columns: 120px 1fr 90px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <h1>Retail Sales Insights &amp; Business Performance Dashboard</h1>
+      <small id="metaSubtitle">Loading dataset...</small>
+    </div>
+
+    <nav class="tabs" id="pageTabs">
+      <button type="button" data-page="exec" class="active">1. Executive &amp; Forecast</button>
+      <button type="button" data-page="product">2. Products, ABC &amp; Basket</button>
+      <button type="button" data-page="region">3. Regional</button>
+      <button type="button" data-page="rfm">4. RFM &amp; Cohorts</button>
+      <button type="button" data-page="insights">5. Simulator &amp; Quality</button>
+      <button type="button" data-page="sql">6. Ask Data &amp; SQL Lab</button>
+      <button type="button" data-page="gallery">7. Charts</button>
+    </nav>
+
+    <div class="header-actions">
+      <button type="button" class="theme-btn" id="themeToggle">Dark</button>
+      <label class="upload-btn">
+        Upload Dataset
+        <input id="uploadInput" type="file" accept=".csv,.tsv,.xlsx,.xls,.json" hidden>
+      </label>
+    </div>
+  </header>
+
+  <section class="slicers">
+    <label class="slicer">Year <select id="fYear"><option value="ALL">All Years</option></select></label>
+    <label class="slicer">Region <select id="fRegion"><option value="ALL">All Regions</option></select></label>
+    <label class="slicer">Category <select id="fCategory"><option value="ALL">All Categories</option></select></label>
+    <label class="slicer">Segment <select id="fSegment"><option value="ALL">All Segments</option></select></label>
+    <label class="slicer">Forecast
+      <select id="fHorizon">
+        <option value="6" selected>+6 Months</option>
+        <option value="12">+12 Months</option>
+        <option value="0">Hide Forecast</option>
+      </select>
+    </label>
+    <div class="slicer-right">
+      <button type="button" class="btn" id="exportCsvBtn">Export CSV</button>
+      <button type="button" class="btn btn-em" id="exportExcelBtn">Export Excel Report</button>
+      <button type="button" class="btn btn-pri" id="printPdfBtn">Print / PDF Brief</button>
+      <button type="button" class="btn" id="resetFilters">Reset Slicers</button>
+    </div>
+  </section>
+
+  <main>
+    <div class="print-header" id="printHeader">
+      <h1>Retail Sales Insights &amp; Business Performance — Executive Brief</h1>
+      <p id="printMeta"></p>
+    </div>
+    <section id="page-exec" class="page active"></section>
+    <section id="page-product" class="page"></section>
+    <section id="page-region" class="page"></section>
+    <section id="page-rfm" class="page"></section>
+    <section id="page-insights" class="page"></section>
+    <section id="page-sql" class="page"></section>
+    <section id="page-gallery" class="page"></section>
+  </main>
+
+  <div class="tooltip" id="tooltip"></div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const PALETTE = ['#4f46e5', '#10b981', '#0ea5e9', '#f59e0b', '#f43f5e', '#8b5cf6', '#14b8a6'];
+    let CURRENT_PAGE = 'exec';
+    let LAST_DATA = null;
+    let SLICERS_INIT = false;
+    let SIM_CAP = 20;
+    let SQL_INIT = false;
+
+    const $ = (id) => document.getElementById(id);
+    const fmt = (n, d = 0) => (n === null || n === undefined || Number.isNaN(Number(n))) ? 'N/A' : Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+    const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    function toast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 3600);
+    }
+
+    function marginBadge(m) {
+      if (m === null || m === undefined) return '<span class="badge">N/A</span>';
+      const cls = m < 0 ? 'b-bad' : m < 10 ? 'b-warn' : 'b-good';
+      return `<span class="badge ${cls}">${Number(m).toFixed(2)}%</span>`;
+    }
+
+    function rfmBadge(seg) {
+      const map = {
+        'Champions': 'b-good',
+        'Loyal Customers': 'b-pri',
+        'Potential Loyalists': 'b-pri',
+        'Need Attention': 'b-warn',
+        'At Risk': 'b-bad',
+        'Hibernating': 'b-warn'
+      };
+      return `<span class="badge ${map[seg] || ''}">${esc(seg)}</span>`;
+    }
+
+    function activeFilterQS() {
+      return new URLSearchParams({
+        year: $('fYear').value,
+        region: $('fRegion').value,
+        category: $('fCategory').value,
+        segment: $('fSegment').value,
+        horizon: $('fHorizon').value === '0' ? '6' : $('fHorizon').value,
+        cap: String(SIM_CAP),
+      }).toString();
+    }
+
+    document.addEventListener('mousemove', (e) => {
+      const tipEl = e.target.closest('[data-tip]');
+      const box = $('tooltip');
+      if (tipEl) {
+        box.textContent = tipEl.getAttribute('data-tip');
+        box.style.left = e.clientX + 'px';
+        box.style.top = e.clientY + 'px';
+        box.classList.add('show');
+      } else {
+        box.classList.remove('show');
+      }
+    });
+
+    // Monthly Trend + Optional Forecast & 95% Prediction Band
+    function svgTrendWithForecast(monthly, forecastObj) {
+      if (!monthly.length) return '<p style="color:var(--muted)">No data available.</p>';
+      const showFc = $('fHorizon').value !== '0' && forecastObj && forecastObj.available && forecastObj.forecast.length > 0;
+      const fc = showFc ? forecastObj.forecast : [];
+
+      const totalPts = monthly.length + fc.length;
+      const W = 820, H = 250, L = 66, R = 18, T = 22, B = 38;
+      const allVals = [
+        ...monthly.map(d => Number(d.Total_Revenue) || 0),
+        ...fc.map(d => Number(d.Upper_95) || 0),
+      ];
+      const maxV = Math.max(...allVals, 1) * 1.08;
+      const x = (i) => L + (i * (W - L - R)) / Math.max(1, totalPts - 1);
+      const y = (v) => T + (H - T - B) * (1 - v / maxV);
+
+      let grid = '';
+      for (let i = 0; i <= 4; i++) {
+        const v = (maxV * i) / 4;
+        const yy = y(v).toFixed(1);
+        grid += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="var(--border)" stroke-dasharray="3 3"/>`;
+        grid += `<text x="${L - 8}" y="${(+yy + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="var(--muted)">${fmt(v)}</text>`;
+      }
+
+      // Historical Path
+      const hPath = monthly.map((d, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(d.Total_Revenue).toFixed(1)}`).join(' ');
+      const hArea = `${hPath} L${x(monthly.length - 1).toFixed(1)} ${y(0).toFixed(1)} L${L} ${y(0).toFixed(1)} Z`;
+      const hDots = monthly.map((d, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(d.Total_Revenue).toFixed(1)}" r="3.2" fill="var(--primary)" style="cursor:pointer" data-tip="Actual ${d.Order_Year_Month}: ${fmt(d.Total_Revenue)}"/>`).join('');
+
+      // Forecast Path + 95% Confidence Band
+      let fcSvg = '';
+      if (showFc) {
+        const startIdx = monthly.length - 1;
+        const lastActual = monthly[startIdx];
+        const fcLinePts = [
+          `M${x(startIdx).toFixed(1)} ${y(lastActual.Total_Revenue).toFixed(1)}`,
+          ...fc.map((d, j) => `L${x(monthly.length + j).toFixed(1)} ${y(d.Forecast_Revenue).toFixed(1)}`)
+        ].join(' ');
+
+        const upperPts = fc.map((d, j) => `${x(monthly.length + j).toFixed(1)},${y(d.Upper_95).toFixed(1)}`);
+        const lowerPts = [...fc].reverse().map((d, j) => `${x(totalPts - 1 - j).toFixed(1)},${y(d.Lower_95).toFixed(1)}`);
+        const bandPoly = [...upperPts, ...lowerPts].join(' ');
+
+        const fcDots = fc.map((d, j) => `<circle cx="${x(monthly.length + j).toFixed(1)}" cy="${y(d.Forecast_Revenue).toFixed(1)}" r="3.8" fill="var(--emerald)" stroke="var(--card)" stroke-width="1.4" style="cursor:pointer" data-tip="Forecast ${d.Order_Year_Month}: ${fmt(d.Forecast_Revenue)} (95% CI: ${fmt(d.Lower_95)} – ${fmt(d.Upper_95)})"/>`).join('');
+
+        fcSvg = `
+          <polygon points="${bandPoly}" fill="#10b981" opacity="0.16"/>
+          <path d="${fcLinePts}" fill="none" stroke="#10b981" stroke-width="2.4" stroke-dasharray="6 4"/>
+          ${fcDots}
+        `;
+      }
+
+      const allLabels = [...monthly.map(d => d.Order_Year_Month), ...fc.map(d => d.Order_Year_Month)];
+      const step = Math.max(1, Math.ceil(totalPts / 11));
+      const labels = allLabels.map((lbl, i) => i % step === 0 ? `<text x="${x(i).toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="10" fill="var(--muted)">${esc(lbl)}</text>` : '').join('');
+
+      const legend = `<g transform="translate(${L + 6}, 10)">
+        <rect width="12" height="4" y="3" fill="var(--primary)" rx="2"/><text x="16" y="8" font-size="10.5" fill="var(--muted)">Actual Revenue</text>
+        ${showFc ? `<rect x="115" width="12" height="4" y="3" fill="var(--emerald)" rx="2"/><text x="131" y="8" font-size="10.5" fill="var(--muted)">Forecast (+${fc.length}M &amp; 95% CI)</text>` : ''}
+      </g>`;
+
+      return `<svg viewBox="0 0 ${W} ${H}" class="chart">${grid}<path d="${hArea}" fill="var(--primary)" opacity="0.10"/><path d="${hPath}" fill="none" stroke="var(--primary)" stroke-width="2.3"/>${hDots}${fcSvg}${labels}${legend}</svg>`;
+    }
+
+    function svgGroupedBars(items, labelKey, hasProfit) {
+      if (!items.length) return '<p style="color:var(--muted)">No data available.</p>';
+      const W = 540, H = 235, L = 62, R = 14, T = 22, B = 36;
+      const revs = items.map(d => Number(d.Total_Revenue) || 0);
+      const profs = hasProfit ? items.map(d => Number(d.Total_Profit) || 0) : [0];
+      const maxV = Math.max(...revs, ...profs, 1) * 1.18;
+      const minV = Math.min(0, ...profs) * 1.25;
+      const span = maxV - minV || 1;
+      const y = (v) => T + (H - T - B) * (1 - (v - minV) / span);
+      const y0 = y(0);
+      const slotW = (W - L - R) / items.length;
+      const barW = Math.min(44, slotW * (hasProfit ? 0.34 : 0.54));
+
+      let grid = '';
+      for (let i = 0; i <= 4; i++) {
+        const v = minV + (span * i) / 4;
+        const yy = y(v).toFixed(1);
+        grid += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="var(--border)" stroke-dasharray="3 3"/>`;
+        grid += `<text x="${L - 8}" y="${(+yy + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--muted)">${fmt(v)}</text>`;
+      }
+
+      let bars = `<line x1="${L}" x2="${W - R}" y1="${y0.toFixed(1)}" y2="${y0.toFixed(1)}" stroke="var(--muted)" stroke-width="1"/>`;
+      items.forEach((d, i) => {
+        const cx = L + slotW * (i + 0.5);
+        const rev = Number(d.Total_Revenue) || 0;
+        const rx = hasProfit ? cx - barW - 2 : cx - barW / 2;
+        const rh = Math.abs(y0 - y(rev));
+        bars += `<rect x="${rx.toFixed(1)}" y="${Math.min(y(rev), y0).toFixed(1)}" width="${barW.toFixed(1)}" height="${rh.toFixed(1)}" rx="4" fill="#4f46e5" data-tip="${esc(d[labelKey])} Revenue: ${fmt(rev)}"/>`;
+        bars += `<text x="${(rx + barW / 2).toFixed(1)}" y="${(y(rev) - 5).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text)">${fmt(rev)}</text>`;
+
+        if (hasProfit) {
+          const prof = Number(d.Total_Profit) || 0;
+          const px = cx + 2;
+          const ph = Math.abs(y0 - y(prof));
+          const pColor = prof >= 0 ? '#10b981' : '#f43f5e';
+          bars += `<rect x="${px.toFixed(1)}" y="${Math.min(y(prof), y0).toFixed(1)}" width="${barW.toFixed(1)}" height="${ph.toFixed(1)}" rx="4" fill="${pColor}" data-tip="${esc(d[labelKey])} Profit: ${fmt(prof)}"/>`;
+        }
+        bars += `<text x="${cx.toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="10" font-weight="600" fill="var(--text)">${esc(d[labelKey])}</text>`;
+      });
+
+      const legend = hasProfit
+        ? `<g transform="translate(${W - 165}, 8)"><rect width="10" height="10" fill="#4f46e5" rx="2"/><text x="14" y="9" font-size="10" fill="var(--muted)">Revenue</text><rect x="74" width="10" height="10" fill="#10b981" rx="2"/><text x="88" y="9" font-size="10" fill="var(--muted)">Profit</text></g>`
+        : '';
+
+      return `<svg viewBox="0 0 ${W} ${H}" class="chart">${grid}${bars}${legend}</svg>`;
+    }
+
+    function svgScatter(subcats) {
+      if (!subcats.length) return '<p style="color:var(--muted)">No data available.</p>';
+      const W = 540, H = 250, L = 62, R = 18, T = 18, B = 36;
+      const maxX = Math.max(...subcats.map(d => Number(d.Total_Quantity) || 0), 1) * 1.12;
+      const maxY = Math.max(...subcats.map(d => Number(d.Total_Revenue) || 0), 1) * 1.12;
+      const x = (v) => L + (v / maxX) * (W - L - R);
+      const y = (v) => T + (H - T - B) * (1 - v / maxY);
+
+      const cats = [...new Set(subcats.map(d => d.Category))];
+      let grid = '';
+      for (let i = 0; i <= 4; i++) {
+        const yv = (maxY * i) / 4;
+        const xv = (maxX * i) / 4;
+        grid += `<line x1="${L}" x2="${W - R}" y1="${y(yv).toFixed(1)}" y2="${y(yv).toFixed(1)}" stroke="var(--border)" stroke-dasharray="3 3"/>`;
+        grid += `<text x="${L - 8}" y="${(y(yv) + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--muted)">${fmt(yv)}</text>`;
+        grid += `<text x="${x(xv).toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="10" fill="var(--muted)">${fmt(xv)}</text>`;
+      }
+
+      const pts = subcats.map(d => {
+        const col = PALETTE[cats.indexOf(d.Category) % PALETTE.length];
+        const tip = `${d.Sub_Category} (${d.Category}): Qty ${fmt(d.Total_Quantity)}, Revenue ${fmt(d.Total_Revenue)}`;
+        return `<circle cx="${x(Number(d.Total_Quantity) || 0).toFixed(1)}" cy="${y(Number(d.Total_Revenue) || 0).toFixed(1)}" r="6.5" fill="${col}" opacity="0.88" stroke="var(--card)" stroke-width="1.5" style="cursor:pointer" data-tip="${esc(tip)}"/>`;
+      }).join('');
+
+      return `<svg viewBox="0 0 ${W} ${H}" class="chart">${grid}${pts}<text x="${W / 2}" y="${H - 1}" text-anchor="middle" font-size="10" fill="var(--muted)">Quantity Sold →</text></svg>`;
+    }
+
+    function svgSimpleBar(items, xKey, yKey, colorFn) {
+      if (!items.length) return '<p style="color:var(--muted)">Not available for this dataset.</p>';
+      const W = 540, H = 235, L = 66, R = 16, T = 22, B = 38;
+      const vals = items.map(d => Number(d[yKey]) || 0);
+      const maxV = Math.max(0, ...vals) * 1.24 || 1;
+      const minV = Math.min(0, ...vals) * 1.32;
+      const span = maxV - minV || 1;
+      const y = (v) => T + (H - T - B) * (1 - (v - minV) / span);
+      const y0 = y(0);
+      const slotW = (W - L - R) / items.length;
+      const barW = Math.min(54, slotW * 0.56);
+
+      let grid = '';
+      for (let i = 0; i <= 4; i++) {
+        const v = minV + (span * i) / 4;
+        grid += `<line x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--border)" stroke-dasharray="3 3"/>`;
+        grid += `<text x="${L - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--muted)">${fmt(v)}</text>`;
+      }
+
+      let bars = `<line x1="${L}" x2="${W - R}" y1="${y0.toFixed(1)}" y2="${y0.toFixed(1)}" stroke="var(--muted)" stroke-width="1"/>`;
+      items.forEach((d, i) => {
+        const v = vals[i];
+        const cx = L + slotW * (i + 0.5);
+        const top = Math.min(y(v), y0);
+        const h = Math.max(2, Math.abs(y0 - y(v)));
+        bars += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="${colorFn(v, d)}" data-tip="${esc(d[xKey])}: ${fmt(v)}"/>`;
+        const labelY = v >= 0 ? top - 5 : top + h + 12;
+        bars += `<text x="${cx.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${v < 0 ? 'var(--rose)' : 'var(--text)'}">${fmt(v)}</text>`;
+        bars += `<text x="${cx.toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="9" font-weight="600" fill="var(--text)">${esc(d[xKey])}</text>`;
+      });
+      return `<svg viewBox="0 0 ${W} ${H}" class="chart">${grid}${bars}</svg>`;
+    }
+
+    function deltaBadge(val, suffix = '%', title = '') {
+      if (val === null || val === undefined || Number.isNaN(Number(val))) return '';
+      const num = Number(val);
+      const cls = num >= 0 ? 'd-up' : 'd-down';
+      const arrow = num >= 0 ? '▲' : '▼';
+      const sign = num >= 0 ? '+' : '';
+      return `<span class="delta ${cls}" title="${esc(title)}">${arrow} ${sign}${num.toFixed(1)}${suffix}</span>`;
+    }
+
+    function svgParetoCurve(curve) {
+      if (!curve || curve.length < 2) return '<p style="color:var(--muted)">Not enough products for Pareto curve.</p>';
+      const W = 540, H = 225, L = 54, R = 18, T = 18, B = 36;
+      const x = (pct) => L + (pct / 100) * (W - L - R);
+      const y = (pct) => T + (H - T - B) * (1 - pct / 100);
+
+      let grid = '';
+      for (let p = 0; p <= 100; p += 20) {
+        grid += `<line x1="${L}" x2="${W - R}" y1="${y(p).toFixed(1)}" y2="${y(p).toFixed(1)}" stroke="var(--border)" stroke-dasharray="3 3"/>`;
+        grid += `<text x="${L - 8}" y="${(y(p) + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--muted)">${p}%</text>`;
+        grid += `<text x="${x(p).toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="10" fill="var(--muted)">${p}%</text>`;
+      }
+      const line80 = `<line x1="${L}" x2="${W - R}" y1="${y(80).toFixed(1)}" y2="${y(80).toFixed(1)}" stroke="var(--emerald)" stroke-dasharray="5 4" stroke-width="1.5"/>`;
+      const pathD = curve.map((d, i) => `${i ? 'L' : 'M'}${x(d.product_pct).toFixed(1)} ${y(d.cum_revenue_pct).toFixed(1)}`).join(' ');
+      const areaD = `${pathD} L${x(100).toFixed(1)} ${y(0).toFixed(1)} L${L} ${y(0).toFixed(1)} Z`;
+      const dots = curve.map(d => `<circle cx="${x(d.product_pct).toFixed(1)}" cy="${y(d.cum_revenue_pct).toFixed(1)}" r="3.4" fill="var(--primary)" style="cursor:pointer" data-tip="Top ${d.product_pct}% of products = ${d.cum_revenue_pct}% cumulative revenue"/>`).join('');
+
+      return `<svg viewBox="0 0 ${W} ${H}" class="chart">${grid}${line80}<path d="${areaD}" fill="var(--primary)" opacity="0.11"/><path d="${pathD}" fill="none" stroke="var(--primary)" stroke-width="2.4"/>${dots}<text x="${W - R - 4}" y="${(y(80) - 5).toFixed(1)}" text-anchor="end" font-size="10" font-weight="700" fill="var(--emerald)">80% Revenue Threshold (Class A)</text><text x="${W / 2}" y="${H - 1}" text-anchor="middle" font-size="10" fill="var(--muted)">% of Products Ranked by Revenue →</text></svg>`;
+    }
+
+    function heatStyle(pct) {
+      if (pct === null || pct === undefined) return 'background:transparent;color:var(--muted)';
+      const alpha = Math.max(0.10, Math.min(0.88, pct / 100));
+      const textCol = pct >= 55 ? '#ffffff' : 'var(--text)';
+      return `background:rgba(79,70,229,${alpha.toFixed(2)});color:${textCol}`;
+    }
+
+    function renderSimulatorCards(sim) {
+      if (!sim || !sim.available) {
+        return '<p style="color:var(--muted)">What-If Discount Simulator requires both Discount and Profit columns in the dataset.</p>';
+      }
+      return `
+        <div class="kpis kpis-4" style="margin-bottom:0">
+          <div class="kpi"><div class="lbl">Current Profit</div><div class="val">${fmt(sim.current_profit)}</div><div class="sub">Margin: ${sim.current_margin_pct.toFixed(2)}%</div></div>
+          <div class="kpi emerald"><div class="lbl">Projected Profit</div><div class="val">${fmt(sim.projected_profit)}</div><div class="sub">New Margin: <b>${sim.projected_margin_pct.toFixed(2)}%</b></div></div>
+          <div class="kpi emerald"><div class="lbl">Profit Recovered</div><div class="val" style="color:var(--emerald)">+${fmt(sim.profit_recovered)}</div><div class="sub">${fmt(sim.affected_items)} items capped (${sim.affected_pct}%)</div></div>
+          <div class="kpi cyan"><div class="lbl">Losses Eliminated</div><div class="val">${fmt(sim.losses_eliminated)}</div><div class="sub">Loss items: ${fmt(sim.current_loss_items)} → ${fmt(sim.projected_loss_items)}</div></div>
+        </div>
+      `;
+    }
+
+    function renderAll(data) {
+      LAST_DATA = data;
+      const meta = data.filtersMeta;
+      $('metaSubtitle').textContent = `Dataset: ${meta.dateMin} to ${meta.dateMax} • ${fmt(meta.totalRowsUnfiltered)} cleaned records • All 7 Advanced Analytics Engines Active`;
+
+      if (!SLICERS_INIT) {
+        $('fYear').innerHTML = '<option value="ALL">All Years</option>' + meta.years.map(y => `<option value="${y}">${y}</option>`).join('');
+        $('fRegion').innerHTML = '<option value="ALL">All Regions</option>' + meta.regions.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('');
+        $('fCategory').innerHTML = '<option value="ALL">All Categories</option>' + meta.categories.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+        $('fSegment').innerHTML = '<option value="ALL">All Segments</option>' + meta.segments.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+        SLICERS_INIT = true;
+      }
+
+      if (data.empty) {
+        ['page-exec', 'page-product', 'page-region', 'page-rfm', 'page-insights'].forEach(id => {
+          $(id).innerHTML = '<div class="card"><h2>No matching transactions</h2><p style="color:var(--muted)">Adjust or reset the slicers above.</p></div>';
+        });
+        return;
+      }
+
+      const k = data.kpis;
+      const hasP = data.hasProfit;
+      const fc = data.forecast || { available: false, forecast: [] };
+      const yoy = data.yoyDeltas || { available: false, label: '' };
+
+      $('printMeta').textContent = `Dataset: ${meta.dateMin} to ${meta.dateMax} | Filters: Year=${$('fYear').value}, Region=${$('fRegion').value}, Category=${$('fCategory').value}, Segment=${$('fSegment').value} | Generated: ${new Date().toLocaleString()}`;
+
+      // PAGE 1: EXECUTIVE OVERVIEW + YoY DELTAS + SALES FORECASTING
+      const yoyTip = yoy.available ? `YoY Change (${yoy.label})` : '';
+      $('page-exec').innerHTML = `
+        <div class="kpis">
+          <div class="kpi"><div class="lbl"><span>Total Revenue</span>${yoy.available ? deltaBadge(yoy.revenue_pct, '%', yoyTip) : ''}</div><div class="val">${fmt(k.total_revenue)}</div><div class="sub">${yoy.available ? yoy.label + ' • ' : ''}${fmt(k.total_line_items)} items</div></div>
+          <div class="kpi emerald"><div class="lbl"><span>Total Profit</span>${hasP && yoy.available ? deltaBadge(yoy.profit_pct, '%', yoyTip) : ''}</div><div class="val">${hasP ? fmt(k.total_profit) : 'N/A'}</div><div class="sub">${hasP ? k.loss_making_pct + '% loss items' : 'Not in dataset'}</div></div>
+          <div class="kpi ${hasP && k.profit_margin_pct < 10 ? 'rose' : 'emerald'}"><div class="lbl"><span>Profit Margin</span>${hasP && yoy.available ? deltaBadge(yoy.margin_pp, 'pp', yoyTip) : ''}</div><div class="val">${hasP ? k.profit_margin_pct.toFixed(2) + '%' : 'N/A'}</div><div class="sub">Net margin on sales</div></div>
+          <div class="kpi cyan"><div class="lbl"><span>Total Orders</span>${yoy.available ? deltaBadge(yoy.orders_pct, '%', yoyTip) : ''}</div><div class="val">${fmt(k.total_orders)}</div><div class="sub">${fmt(k.total_customers)} customers</div></div>
+          <div class="kpi amber"><div class="lbl"><span>Quantity Sold</span>${yoy.available ? deltaBadge(yoy.quantity_pct, '%', yoyTip) : ''}</div><div class="val">${fmt(k.total_quantity_sold)}</div><div class="sub">${fmt(k.total_products)} products</div></div>
+          <div class="kpi"><div class="lbl"><span>Avg Order Value</span>${yoy.available ? deltaBadge(yoy.aov_pct, '%', yoyTip) : ''}</div><div class="val">${fmt(k.average_order_value, 2)}</div><div class="sub">Avg item: ${fmt(k.average_line_item_sales, 2)}</div></div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <h2>Monthly Sales Trend &amp; Seasonal Forecast
+            <small>${fc.available ? `Trend: ${fc.monthly_trend_slope >= 0 ? '+' : ''}${fmt(fc.monthly_trend_slope)}/mo • MAPE: ${fc.mape_pct}% • Projected ${fc.horizon}M Total: ${fmt(fc.total_forecast_revenue)}` : data.monthly.length + ' months'}</small>
+          </h2>
+          ${svgTrendWithForecast(data.monthly, fc)}
+          ${fc.available && $('fHorizon').value !== '0' ? `
+            <div class="tw" style="margin-top:12px;max-height:190px">
+              <table>
+                <thead><tr><th>Forecast Month</th><th class="n">Projected Revenue</th><th class="n">Lower 95% CI</th><th class="n">Upper 95% CI</th><th class="n">Seasonal Index</th></tr></thead>
+                <tbody>
+                  ${fc.forecast.map(r => `<tr>
+                    <td><b>${esc(r.Order_Year_Month)}</b></td>
+                    <td class="n"><b>${fmt(r.Forecast_Revenue)}</b></td>
+                    <td class="n">${fmt(r.Lower_95)}</td>
+                    <td class="n">${fmt(r.Upper_95)}</td>
+                    <td class="n"><span class="badge ${r.Seasonal_Index >= 1 ? 'b-good' : 'b-warn'}">${r.Seasonal_Index.toFixed(2)}x</span></td>
+                  </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="grid g-2">
+          <div class="card"><h2>Sales &amp; Profit by Category</h2>${svgGroupedBars(data.categories, 'Category', hasP)}</div>
+          <div class="card"><h2>Sales &amp; Profit by Region</h2>${svgGroupedBars(data.regions, 'Region', hasP)}</div>
+        </div>
+      `;
+
+      // PAGE 2: PRODUCT PERFORMANCE + MARKET BASKET ANALYSIS
+      const maxProd = Math.max(...data.topProducts.map(p => Number(p.Total_Revenue) || 0), 1);
+      const cats = [...new Set(data.topProducts.map(p => p.Category))];
+      const top10Html = data.topProducts.map(p => {
+        const col = PALETTE[cats.indexOf(p.Category) % PALETTE.length];
+        const pct = ((Number(p.Total_Revenue) / maxProd) * 100).toFixed(1);
+        return `<div class="hbar-row">
+          <div class="hbar-name" title="${esc(p.Product_Name)}">${esc(p.Product_Name)}</div>
+          <div class="hbar-track"><div class="hbar-fill" style="width:${pct}%;background:${col}"></div></div>
+          <div class="hbar-val">${fmt(p.Total_Revenue)}</div>
+        </div>`;
+      }).join('');
+
+      const abc = data.abcPareto || { available: false, classes: [], curve: [] };
+      $('page-product').innerHTML = `
+        <div class="grid g-64">
+          <div class="card"><h2>Top 10 Products by Revenue <small>Color-coded by Category</small></h2>${top10Html}</div>
+          <div class="card"><h2>Quantity vs. Revenue (by Sub-Category)</h2>${svgScatter(data.subcategories)}</div>
+        </div>
+
+        <div class="grid g-2">
+          <div class="card">
+            <h2>Pareto / ABC Curve (80/20 Rule) <small>${abc.available ? esc(abc.pareto_headline) : ''}</small></h2>
+            ${svgParetoCurve(abc.curve)}
+          </div>
+          <div class="card">
+            <h2>ABC Inventory Classification</h2>
+            ${abc.available ? `
+              <div class="tw">
+                <table>
+                  <thead><tr><th>Class</th><th class="n">SKUs</th><th class="n">SKU %</th><th class="n">Revenue</th><th class="n">Rev %</th>${hasP ? '<th class="n">Margin</th>' : ''}</tr></thead>
+                  <tbody>
+                    ${abc.classes.map(c => `<tr>
+                      <td><span class="badge ${c.ABC_Class === 'Class A' ? 'b-good' : c.ABC_Class === 'Class B' ? 'b-pri' : 'b-warn'}">${esc(c.ABC_Class)}</span></td>
+                      <td class="n"><b>${fmt(c.Product_Count)}</b></td>
+                      <td class="n">${c.Product_Share_Pct}%</td>
+                      <td class="n"><b>${fmt(c.Total_Revenue)}</b></td>
+                      <td class="n">${c.Revenue_Share_Pct}%</td>
+                      ${hasP ? `<td class="n">${marginBadge(c.Profit_Margin_Pct)}</td>` : ''}
+                    </tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>
+              <div class="insight-list" style="margin-top:10px">
+                ${abc.classes.map(c => `<div class="insight ${c.ABC_Class === 'Class A' ? 'good' : ''}"><b>${esc(c.ABC_Class)}</b><p>${esc(c.Strategy)}</p></div>`).join('')}
+              </div>
+            ` : '<p style="color:var(--muted)">Not enough products for ABC analysis.</p>'}
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <h2>Market Basket Analysis — Frequently Bought Together <small>Multi-item order co-purchase pairs (Support, Confidence &amp; Lift)</small></h2>
+          ${data.marketBasket.length ? `
+            <div class="tw">
+              <table>
+                <thead><tr><th>Sub-Category A</th><th>Sub-Category B</th><th class="n">Co-Orders</th><th class="n">Support %</th><th class="n">Conf (A→B)</th><th class="n">Conf (B→A)</th><th class="n">Lift</th></tr></thead>
+                <tbody>
+                  ${data.marketBasket.map(mb => `<tr>
+                    <td><b>${esc(mb.Item_A)}</b></td>
+                    <td><b>${esc(mb.Item_B)}</b></td>
+                    <td class="n">${fmt(mb.Co_Orders)}</td>
+                    <td class="n">${mb.Support_Pct.toFixed(2)}%</td>
+                    <td class="n">${mb.Confidence_A_to_B_Pct.toFixed(1)}%</td>
+                    <td class="n">${mb.Confidence_B_to_A_Pct.toFixed(1)}%</td>
+                    <td class="n"><span class="badge ${mb.Lift >= 1.05 ? 'b-good' : 'b-pri'}">${mb.Lift.toFixed(2)}x</span></td>
+                  </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : '<p style="color:var(--muted)">Not enough multi-item orders in this selection to compute basket pairs.</p>'}
+        </div>
+
+        <div class="card">
+          <h2>Sub-Category Performance Breakdown</h2>
+          <div class="tw">
+            <table>
+              <thead><tr><th>Category</th><th>Sub-Category</th><th class="n">Orders</th><th class="n">Quantity</th><th class="n">Revenue</th>${hasP ? '<th class="n">Profit</th><th class="n">Margin</th>' : ''}${data.hasDiscount ? '<th class="n">Avg Disc %</th>' : ''}</tr></thead>
+              <tbody>
+                ${data.subcategories.map(s => `<tr>
+                  <td>${esc(s.Category)}</td><td><b>${esc(s.Sub_Category)}</b></td>
+                  <td class="n">${fmt(s.Total_Orders)}</td><td class="n">${fmt(s.Total_Quantity)}</td>
+                  <td class="n"><b>${fmt(s.Total_Revenue)}</b></td>
+                  ${hasP ? `<td class="n">${fmt(s.Total_Profit)}</td><td class="n">${marginBadge(s.Profit_Margin_Pct)}</td>` : ''}
+                  ${data.hasDiscount ? `<td class="n">${Number(s.Avg_Discount).toFixed(1)}%</td>` : ''}
+                </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      // PAGE 3: REGIONAL ANALYSIS
+      const maxC = Math.max(...data.countries.slice(0, 10).map(c => Number(c.Total_Revenue) || 0), 1);
+      const topCountriesHtml = data.countries.slice(0, 10).map(c => {
+        const pct = ((Number(c.Total_Revenue) / maxC) * 100).toFixed(1);
+        const col = hasP && c.Total_Profit < 0 ? '#f43f5e' : '#4f46e5';
+        return `<div class="hbar-row">
+          <div class="hbar-name">${esc(c.Country)}</div>
+          <div class="hbar-track"><div class="hbar-fill" style="width:${pct}%;background:${col}"></div></div>
+          <div class="hbar-val">${fmt(c.Total_Revenue)}</div>
+        </div>`;
+      }).join('');
+
+      $('page-region').innerHTML = `
+        <div class="grid g-2">
+          <div class="card"><h2>Regional Sales &amp; Profit Comparison</h2>${svgGroupedBars(data.regions, 'Region', hasP)}</div>
+          <div class="card"><h2>Top 10 Countries by Revenue <small>Rose red = net loss</small></h2>${topCountriesHtml}</div>
+        </div>
+        <div class="card">
+          <h2>Country-Level Performance Table</h2>
+          <div class="tw">
+            <table>
+              <thead><tr><th>Country</th><th class="n">Orders</th><th class="n">Quantity</th><th class="n">Revenue</th><th class="n">Share %</th>${hasP ? '<th class="n">Profit</th><th class="n">Margin</th>' : ''}${data.hasDiscount ? '<th class="n">Avg Disc %</th>' : ''}</tr></thead>
+              <tbody>
+                ${data.countries.map(c => `<tr>
+                  <td><b>${esc(c.Country)}</b></td>
+                  <td class="n">${fmt(c.Total_Orders)}</td><td class="n">${fmt(c.Total_Quantity)}</td>
+                  <td class="n"><b>${fmt(c.Total_Revenue)}</b></td><td class="n">${Number(c.Revenue_Share_Pct).toFixed(1)}%</td>
+                  ${hasP ? `<td class="n">${fmt(c.Total_Profit)}</td><td class="n">${marginBadge(c.Profit_Margin_Pct)}</td>` : ''}
+                  ${data.hasDiscount ? `<td class="n">${Number(c.Avg_Discount).toFixed(1)}%</td>` : ''}
+                </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      // PAGE 4: RFM CUSTOMER SEGMENTATION + COHORT RETENTION HEATMAP & CLV
+      const rfmSum = data.rfmSummary || [];
+      const rfmCust = data.rfmCustomers || [];
+      const cohort = data.cohortClv || { available: false, cohorts: [], periods: [], period_keys: [], clv_by_segment: [], overall_clv: {} };
+      const findSeg = (name) => rfmSum.find(s => s.RFM_Segment === name) || { Customers: 0, Revenue_Share_Pct: 0 };
+      const champs = findSeg('Champions');
+      const loyal = findSeg('Loyal Customers');
+      const atRisk = findSeg('At Risk');
+
+      $('page-rfm').innerHTML = `
+        <div class="kpis kpis-4">
+          <div class="kpi"><div class="lbl">Historical CLV</div><div class="val">${cohort.available ? fmt(cohort.overall_clv.historical_clv, 2) : 'N/A'}</div><div class="sub">${data.customerSummary.repeat_customer_pct}% repeat buyers (${fmt(data.customerSummary.total_customers)} total)</div></div>
+          <div class="kpi emerald"><div class="lbl">Champions (RFM)</div><div class="val">${fmt(champs.Customers)}</div><div class="sub">${champs.Revenue_Share_Pct}% of total revenue</div></div>
+          <div class="kpi cyan"><div class="lbl">Avg Lifespan &amp; Orders</div><div class="val">${cohort.available ? cohort.overall_clv.avg_lifespan_yrs + ' yrs' : 'N/A'}</div><div class="sub">Avg ${cohort.available ? cohort.overall_clv.avg_orders : 0} orders / customer</div></div>
+          <div class="kpi rose"><div class="lbl">At-Risk VIPs</div><div class="val">${fmt(atRisk.Customers)}</div><div class="sub">${atRisk.Revenue_Share_Pct}% revenue at churn risk</div></div>
+        </div>
+
+        <div class="grid g-2">
+          <div class="card">
+            <h2>Cohort Retention Heatmap <small>Grouped by first-purchase ${esc(cohort.period_unit || 'Year')}</small></h2>
+            ${cohort.available ? `
+              <div class="tw">
+                <table>
+                  <thead><tr><th>Cohort</th><th class="n">New Cust.</th>${cohort.periods.map(p => `<th style="text-align:center">${esc(p)}</th>`).join('')}</tr></thead>
+                  <tbody>
+                    ${cohort.cohorts.map(row => `<tr>
+                      <td><b>${esc(row.Cohort)}</b></td>
+                      <td class="n">${fmt(row.Cohort_Size)}</td>
+                      ${cohort.period_keys.map(pk => {
+                        const v = row.Retention[pk];
+                        return `<td class="heat-cell" style="${heatStyle(v)}">${v === null || v === undefined ? '—' : v.toFixed(1) + '%'}</td>`;
+                      }).join('')}
+                    </tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : '<p style="color:var(--muted)">Need multi-period customer history for cohort analysis.</p>'}
+          </div>
+          <div class="card">
+            <h2>Customer Lifetime Value (CLV) by Segment</h2>
+            ${cohort.available ? `
+              <div class="tw">
+                <table>
+                  <thead><tr><th>Segment</th><th class="n">Customers</th><th class="n">Avg Orders</th><th class="n">Avg Lifespan</th><th class="n">Revenue CLV</th>${hasP ? '<th class="n">Profit CLV</th>' : ''}</tr></thead>
+                  <tbody>
+                    ${cohort.clv_by_segment.map(s => `<tr>
+                      <td><b>${esc(s.Segment)}</b></td>
+                      <td class="n">${fmt(s.Customers)}</td>
+                      <td class="n">${s.Avg_Orders}</td>
+                      <td class="n">${s.Avg_Lifespan_Yrs} yrs</td>
+                      <td class="n"><b>${fmt(s.Historical_CLV, 2)}</b></td>
+                      ${hasP ? `<td class="n" style="color:var(--emerald);font-weight:700">${fmt(s.Profit_CLV, 2)}</td>` : ''}
+                    </tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : '<p style="color:var(--muted)">No CLV data available.</p>'}
+          </div>
+        </div>
+
+        <div class="grid g-2">
+          <div class="card">
+            <h2>Revenue by RFM Customer Segment</h2>
+            ${svgSimpleBar(rfmSum, 'RFM_Segment', 'Total_Revenue', (v, d) => d.RFM_Segment === 'At Risk' ? '#f43f5e' : d.RFM_Segment === 'Champions' ? '#10b981' : '#4f46e5')}
+          </div>
+          <div class="card">
+            <h2>Segment Retention Strategy</h2>
+            <div class="tw">
+              <table>
+                <thead><tr><th>Segment</th><th class="n">Customers</th><th class="n">Rev Share</th><th class="n">Avg Recency</th><th>Recommended Action</th></tr></thead>
+                <tbody>
+                  ${rfmSum.map(s => `<tr>
+                    <td>${rfmBadge(s.RFM_Segment)}</td>
+                    <td class="n"><b>${fmt(s.Customers)}</b></td>
+                    <td class="n">${s.Revenue_Share_Pct}%</td>
+                    <td class="n">${s.Avg_Recency_Days} d</td>
+                    <td style="white-space:normal;min-width:210px;font-size:12px;color:var(--muted)">${esc(s.Recommended_Action)}</td>
+                  </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Customer RFM Directory (Top 150 by Monetary Value)
+            <input type="search" id="rfmSearch" class="search-box" placeholder="Search customer or segment...">
+          </h2>
+          <div class="tw">
+            <table>
+              <thead><tr><th>Customer</th><th>Type</th><th>RFM Segment</th><th class="n">Recency (d)</th><th class="n">Orders (F)</th><th class="n">Monetary (M)</th>${hasP ? '<th class="n">Profit</th>' : ''}<th class="n">R-F-M</th></tr></thead>
+              <tbody id="rfmTableBody">
+                ${rfmCust.map(c => `<tr data-search="${esc((c.Customer_Name + ' ' + c.RFM_Segment + ' ' + c.Segment_Type).toLowerCase())}">
+                  <td><b>${esc(c.Customer_Name)}</b></td>
+                  <td>${esc(c.Segment_Type)}</td>
+                  <td>${rfmBadge(c.RFM_Segment)}</td>
+                  <td class="n">${fmt(c.Recency_Days)}</td>
+                  <td class="n">${fmt(c.Frequency)}</td>
+                  <td class="n"><b>${fmt(c.Monetary)}</b></td>
+                  ${hasP ? `<td class="n">${fmt(c.Total_Profit)}</td>` : ''}
+                  <td class="n"><span class="badge b-pri">${c.R_Score}-${c.F_Score}-${c.M_Score}</span></td>
+                </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      // PAGE 5: WHAT-IF DISCOUNT SIMULATOR + DATA QUALITY SCORECARD + ANOMALIES + STATS
+      const anoms = data.anomalies || { monthly_anomalies: [], transaction_anomalies: [], total_flagged: 0 };
+      const dq = data.qualityScorecard || { score: 0, grade: '—', pillars: [], columns_audit: [] };
+      $('page-insights').innerHTML = `
+        <div class="grid g-2">
+          <div class="card">
+            <h2>What-If Discount Simulator — Profit Recovery Calculator</h2>
+            <div class="sim-controls">
+              <label for="simSlider" style="font-size:13px;font-weight:700">Max Discount Cap:</label>
+              <input id="simSlider" type="range" min="0" max="50" step="5" value="${SIM_CAP}">
+              <span class="sim-cap-badge" id="simCapLabel">${SIM_CAP}% Cap</span>
+            </div>
+            <div id="simCards">${renderSimulatorCards(data.simulation)}</div>
+          </div>
+
+          <div class="card">
+            <h2>Automated Data Quality Scorecard <small>${fmt(dq.rows)} rows × ${dq.columns} columns audited</small></h2>
+            <div class="dq-hero">
+              <div class="dq-badge"><b>${dq.grade}</b><span>${dq.score} / 100</span></div>
+              <div class="dq-pillars">
+                ${dq.pillars.map(p => `<div class="dq-pillar">
+                  <div style="display:flex;justify-content:space-between"><b>${esc(p.name)}</b><span>${p.score}/${p.max}</span></div>
+                  <div style="font-size:11px;color:var(--muted);margin-top:2px">${esc(p.detail)}</div>
+                  <div class="dq-bar"><div style="width:${(p.score / p.max * 100).toFixed(1)}%"></div></div>
+                </div>`).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid g-2">
+          <div class="card"><h2>Impact of Discount Tiers on Net Profit</h2>${svgSimpleBar(data.discountBands, 'Discount_Band', 'Total_Profit', (v) => v >= 0 ? '#10b981' : '#f43f5e')}</div>
+          <div class="card"><h2>Sales Distribution (Line-Item Buckets)</h2>${svgSimpleBar(data.salesDistribution, 'bucket', 'count', () => '#4f46e5')}</div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <h2>Automated Anomaly Detection <small>${fmt(anoms.total_flagged)} transactions flagged (|Z| ≥ 2.8σ) &amp; ${anoms.monthly_anomalies.length} monthly spikes/drops</small></h2>
+          ${anoms.monthly_anomalies.length ? `
+            <div class="insight-list" style="margin-bottom:12px">
+              ${anoms.monthly_anomalies.map(m => `<div class="insight ${m.Z_Score > 0 ? 'good' : 'bad'}"><b>Monthly Alert — ${esc(m.Order_Year_Month)} (${m.Type})</b><p>${esc(m.Explanation)}</p></div>`).join('')}
+            </div>
+          ` : ''}
+          <div class="tw">
+            <table>
+              <thead><tr><th>Order ID</th><th>Date</th><th>Country</th><th>Product</th><th class="n">Sales</th>${hasP ? '<th class="n">Profit</th>' : ''}${data.hasDiscount ? '<th class="n">Disc %</th>' : ''}<th class="n">Severity</th><th>Automated Flag Reason</th></tr></thead>
+              <tbody>
+                ${anoms.transaction_anomalies.map(t => `<tr>
+                  <td><b>${esc(t.Order_ID)}</b></td>
+                  <td>${esc(t.Order_Date)}</td>
+                  <td>${esc(t.Country)}</td>
+                  <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis">${esc(t.Product_Name)}</td>
+                  <td class="n"><b>${fmt(t.Sales)}</b></td>
+                  ${hasP ? `<td class="n" style="color:${t.Profit < 0 ? 'var(--rose)' : 'var(--emerald)'};font-weight:700">${fmt(t.Profit)}</td>` : ''}
+                  ${data.hasDiscount ? `<td class="n">${t.Discount_Pct}%</td>` : ''}
+                  <td class="n"><span class="badge b-bad">${t.Severity_Sigma}σ</span></td>
+                  <td>${esc(t.Reason)}</td>
+                </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid g-64">
+          <div class="card">
+            <h2>Statistical Summary &amp; IQR Outlier Detection</h2>
+            <div class="tw">
+              <table>
+                <thead><tr><th>Metric</th><th class="n">Mean</th><th class="n">Median</th><th class="n">Std Dev</th><th class="n">Q1 / Q3</th><th class="n">IQR</th><th class="n">Outliers</th></tr></thead>
+                <tbody>
+                  ${data.statistics.map(st => `<tr>
+                    <td><b>${esc(st.Metric)}</b></td>
+                    <td class="n">${fmt(st.Mean, 2)}</td><td class="n">${fmt(st.Median, 2)}</td>
+                    <td class="n">${fmt(st.Std_Dev, 2)}</td><td class="n">${fmt(st['Q1_25%'], 1)} / ${fmt(st['Q3_75%'], 1)}</td>
+                    <td class="n">${fmt(st.IQR, 2)}</td><td class="n"><b>${fmt(st.Outlier_Count)}</b> (${st.Outlier_Pct}%)</td>
+                  </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Key Business Observations</h2>
+            <div class="insight-list">
+              ${data.insights.map(ins => `<div class="insight ${esc(ins.tone)}"><b>${esc(ins.title)}</b><p>${esc(ins.text)}</p></div>`).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      // PAGE 6: OFFLINE "ASK YOUR DATA" + LIVE READ-ONLY SQL PLAYGROUND
+      if (!SQL_INIT) {
+        const presets = data.sqlPresets || [];
+        const firstSql = presets.length ? presets[0].sql : 'SELECT * FROM order_items LIMIT 20;';
+        const askExamples = [
+          'Top 5 countries by profit',
+          'Worst 5 loss countries',
+          'Loss-making subcategories',
+          '2014 sales by category',
+          'Top 5 customers by revenue',
+          'Average order value by segment',
+          '2014 monthly sales trend'
+        ];
+        $('page-sql').innerHTML = `
+          <div class="card" style="margin-bottom:16px">
+            <h2>Ask Your Data (Offline Natural-Language → SQL) <small>Type any retail question in plain English — zero API keys needed</small></h2>
+            <div class="ask-bar">
+              <input id="askInput" class="ask-input" type="text" placeholder="e.g., Top 5 countries by profit, or Worst loss subcategories in 2014...">
+              <button type="button" class="btn btn-em" id="askRunBtn">✨ Ask Data</button>
+            </div>
+            <div class="preset-bar" id="askChips">
+              ${askExamples.map(q => `<button type="button" class="preset-btn" data-ask="${esc(q)}">${esc(q)}</button>`).join('')}
+            </div>
+            <div id="askAnswerBox"></div>
+          </div>
+
+          <div class="card" style="margin-bottom:16px">
+            <h2>Live Read-Only SQL Playground <small>Connected directly to data/processed/retail_sales.db (3NF SQLite)</small></h2>
+            <div class="preset-bar" id="sqlPresets">
+              ${presets.map((p, idx) => `<button type="button" class="preset-btn ${idx === 0 ? 'active' : ''}" data-preset="${idx}">Q${idx + 1}: ${esc(p.title.replace(/^QUERY \d+:\s*/, '').slice(0, 32))}</button>`).join('')}
+            </div>
+            <textarea id="sqlInput" class="sql-editor" spellcheck="false">${esc(firstSql)}</textarea>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px;flex-wrap:wrap">
+              <span id="sqlMeta" style="font-size:12px;color:var(--muted)">Read-only SELECT / WITH queries supported • Press Ctrl+Enter or click Run Query</span>
+              <button type="button" class="btn btn-pri" id="runSqlBtn">▶ Run SQL Query</button>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Query Results</h2>
+            <div id="sqlOutput"><p style="color:var(--muted)">Click "Run SQL Query" or pick a preset above.</p></div>
+          </div>
+        `;
+        SQL_INIT = true;
+        runSqlQuery();
+      }
+
+      // PAGE 7: 300-DPI MATPLOTLIB / SEABORN GALLERY
+      const bust = Date.now();
+      $('page-gallery').innerHTML = `
+        <div class="gallery">
+          ${data.vizFiles.map(f => `<figure><img src="/visualizations/${encodeURIComponent(f)}?t=${bust}" alt="${esc(f)}" loading="lazy"><figcaption>${esc(f)}</figcaption></figure>`).join('')}
+        </div>
+      `;
+    }
+
+    async function runAskData(customQ) {
+      const inp = $('askInput');
+      if (!inp) return;
+      const question = (customQ !== undefined ? customQ : inp.value).trim();
+      if (!question) { toast('Please type a question first.'); return; }
+      inp.value = question;
+      $('askAnswerBox').innerHTML = '<p style="font-size:12.5px;color:var(--muted)">Translating question to SQL & querying SQLite...</p>';
+      try {
+        const res = await fetch('/api/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question }),
+        });
+        const out = await res.json();
+        if (!res.ok) throw new Error(out.error || 'Could not answer question');
+
+        $('askAnswerBox').innerHTML = `<div class="insight good" style="margin-top:6px"><b>${esc(out.explanation)}</b><p>Executed generated SQL in ${out.elapsedMs} ms (${fmt(out.rowCount)} rows) — loaded into SQL editor &amp; results below.</p></div>`;
+        if ($('sqlInput')) $('sqlInput').value = out.sql;
+        $('sqlMeta').textContent = `Ask Data Result: ${fmt(out.rowCount)} rows in ${out.elapsedMs} ms`;
+        $('sqlOutput').innerHTML = `
+          <div class="tw">
+            <table>
+              <thead><tr>${out.columns.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>
+              <tbody>
+                ${out.rows.map(r => `<tr>${r.map(v => `<td>${v === null ? '<span style="color:var(--muted)">NULL</span>' : esc(v)}</td>`).join('')}</tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } catch (err) {
+        $('askAnswerBox').innerHTML = `<div class="insight bad"><b>Could not process question</b><p>${esc(err.message)}</p></div>`;
+      }
+    }
+
+    async function runSqlQuery() {
+      const sqlEl = $('sqlInput');
+      if (!sqlEl) return;
+      const sql = sqlEl.value;
+      $('sqlMeta').textContent = 'Running query...';
+      try {
+        const res = await fetch('/api/sql', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sql }),
+        });
+        const out = await res.json();
+        if (!res.ok) throw new Error(out.error || 'SQL execution failed');
+
+        $('sqlMeta').textContent = `Returned ${fmt(out.rowCount)} rows${out.truncated ? ' (capped at 500)' : ''} in ${out.elapsedMs} ms`;
+        if (!out.columns.length) {
+          $('sqlOutput').innerHTML = '<p style="color:var(--muted)">Query returned no columns.</p>';
+          return;
+        }
+        $('sqlOutput').innerHTML = `
+          <div class="tw">
+            <table>
+              <thead><tr>${out.columns.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>
+              <tbody>
+                ${out.rows.map(r => `<tr>${r.map(v => `<td>${v === null ? '<span style="color:var(--muted)">NULL</span>' : esc(v)}</td>`).join('')}</tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } catch (err) {
+        $('sqlMeta').textContent = 'SQL Error';
+        $('sqlOutput').innerHTML = `<div class="insight bad"><b>Query Error</b><p>${esc(err.message)}</p></div>`;
+      }
+    }
+
+    async function updateSimulatorOnly(cap) {
+      SIM_CAP = Number(cap);
+      const lbl = $('simCapLabel');
+      if (lbl) lbl.textContent = `${SIM_CAP}% Cap`;
+      try {
+        const res = await fetch('/api/simulate?' + activeFilterQS());
+        const sim = await res.json();
+        const box = $('simCards');
+        if (box) box.innerHTML = renderSimulatorCards(sim);
+      } catch (err) {
+        toast('Simulator error: ' + err.message);
+      }
+    }
+
+    async function fetchAndRender() {
+      const res = await fetch('/api/data?' + activeFilterQS());
+      const data = await res.json();
+      if (data.error) { toast('Error: ' + data.error); return; }
+      renderAll(data);
+    }
+
+    // Tabs
+    $('pageTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-page]');
+      if (!btn) return;
+      CURRENT_PAGE = btn.dataset.page;
+      document.querySelectorAll('#pageTabs button').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + CURRENT_PAGE));
+    });
+
+    // Slicers & Exports
+    ['fYear', 'fRegion', 'fCategory', 'fSegment', 'fHorizon'].forEach(id => $(id).addEventListener('change', fetchAndRender));
+    $('resetFilters').addEventListener('click', () => {
+      ['fYear', 'fRegion', 'fCategory', 'fSegment'].forEach(id => $(id).value = 'ALL');
+      $('fHorizon').value = '6';
+      fetchAndRender();
+    });
+
+    $('exportCsvBtn').addEventListener('click', () => {
+      window.location.href = '/api/export/csv?' + activeFilterQS();
+      toast('Downloading filtered CSV...');
+    });
+    $('exportExcelBtn').addEventListener('click', () => {
+      window.location.href = '/api/export/excel?' + activeFilterQS();
+      toast('Generating styled multi-sheet Excel Executive Report...');
+    });
+    $('printPdfBtn').addEventListener('click', () => {
+      window.print();
+    });
+
+    // Dark / Light Toggle
+    $('themeToggle').addEventListener('click', () => {
+      const root = document.documentElement;
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      $('themeToggle').textContent = isDark ? 'Dark' : 'Light';
+    });
+
+    // Delegated Events (Simulator slider, RFM search, SQL Lab presets & run)
+    document.addEventListener('input', (e) => {
+      if (e.target.id === 'simSlider') {
+        updateSimulatorOnly(e.target.value);
+      } else if (e.target.id === 'rfmSearch') {
+        const q = e.target.value.trim().toLowerCase();
+        document.querySelectorAll('#rfmTableBody tr').forEach(tr => {
+          tr.style.display = !q || (tr.dataset.search || '').includes(q) ? '' : 'none';
+        });
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      const askChip = e.target.closest('button[data-ask]');
+      if (askChip) {
+        runAskData(askChip.dataset.ask);
+        return;
+      }
+      if (e.target.id === 'askRunBtn') {
+        runAskData();
+        return;
+      }
+      const presetBtn = e.target.closest('button[data-preset]');
+      if (presetBtn && LAST_DATA && LAST_DATA.sqlPresets) {
+        const idx = Number(presetBtn.dataset.preset);
+        document.querySelectorAll('#sqlPresets .preset-btn').forEach(b => b.classList.toggle('active', b === presetBtn));
+        $('sqlInput').value = LAST_DATA.sqlPresets[idx].sql;
+        runSqlQuery();
+        return;
+      }
+      if (e.target.id === 'runSqlBtn') {
+        runSqlQuery();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target.id === 'sqlInput' && e.ctrlKey && e.key === 'Enter') {
+        e.preventDefault();
+        runSqlQuery();
+      } else if (e.target.id === 'askInput' && e.key === 'Enter') {
+        e.preventDefault();
+        runAskData();
+      }
+    });
+
+    // Upload any dataset
+    $('uploadInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      toast(`Processing ${file.name}...`);
+      try {
+        const res = await fetch('/api/upload', { method: 'POST', headers: { 'X-Filename': file.name }, body: file });
+        const out = await res.json();
+        if (!res.ok) throw new Error(out.error || 'Upload failed');
+        SLICERS_INIT = false;
+        SQL_INIT = false;
+        ['fYear', 'fRegion', 'fCategory', 'fSegment'].forEach(id => $(id).value = 'ALL');
+        await fetchAndRender();
+        toast(`Loaded ${file.name} (${fmt(out.cleanedRows)} cleaned rows, SQLite & charts updated)!`);
+      } catch (err) {
+        toast('Upload error: ' + err.message);
+      }
+      e.target.value = '';
+    });
+
+    fetchAndRender();
+  </script>
+</body>
+</html>
